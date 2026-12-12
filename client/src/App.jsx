@@ -72,11 +72,68 @@ function App() {
     console.error(error.message);
     alert("Unable to delete product.");
   }
+
 }
+
+async function handleEdit(product) {
+  const price = window.prompt("Enter new price:", product.price);
+  if (price === null) return;
+
+  const quantity = window.prompt(
+    "Enter new quantity:",
+    product.quantity
+  );
+  if (quantity === null) return;
+
+  if (
+    price.trim() === "" ||
+    quantity.trim() === "" ||
+    !Number.isFinite(Number(price)) ||
+    Number(price) < 0 ||
+    !Number.isInteger(Number(quantity)) ||
+    Number(quantity) < 0
+  ) {
+    alert("Please enter a valid price and quantity.");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/products/${product._id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          price: Number(price),
+          quantity: Number(quantity),
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to update product");
+    }
+
+    await fetchProducts();
+  } catch (error) {
+    console.error(error.message);
+    alert("Unable to update product.");
+  }
+}
+const totalProducts = products.length;
+const totalStockUnits = products.reduce((total, product) => total + product.quantity, 0);
+const lowStockItems = products.filter((product) =>product.quantity > 0 && product.quantity <= product.minStockLevel).length;
+const outOfStockItems = products.filter( (product) => product.quantity === 0).length;
 
   return (
     <div>
       <h1>Inventory Management Dashboard</h1>
+      <p>Total Products: {totalProducts}</p>
+      <p>Total Stock Units: {totalStockUnits}</p>
+      <p>Low Stock Items: {lowStockItems}</p>
+      <p>Out-of-Stock Items: {outOfStockItems} </p>
 
       <AddProductForm onProductAdded={fetchProducts} />
 
@@ -95,6 +152,10 @@ function App() {
     >
       Delete
     </button>
+
+    <button onClick={() => handleEdit(product)}>
+  Edit
+</button>
   </li>
 ))}
         </ul>
