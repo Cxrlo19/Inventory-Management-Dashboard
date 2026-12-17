@@ -1,9 +1,16 @@
 
 import { useEffect, useState } from "react";
-import AddProductForm from "./components/addProductForm";
+import AddProductForm from "./components/AddProductForm";
+
+function isLowStock(product) {
+  return product.quantity > 0 && product.quantity <= product.minStockLevel;
+}
 
 function App() {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [lowStockOnly, setLowStockOnly] = useState(false);
 
   // Fetch products from MongoDB through our Express API
   async function fetchProducts() {
@@ -124,8 +131,15 @@ async function handleEdit(product) {
 }
 const totalProducts = products.length;
 const totalStockUnits = products.reduce((total, product) => total + product.quantity, 0);
-const lowStockItems = products.filter((product) =>product.quantity > 0 && product.quantity <= product.minStockLevel).length;
+const lowStockItems = products.filter(isLowStock).length;
 const outOfStockItems = products.filter( (product) => product.quantity === 0).length;
+const categories = [...new Set(products.map((product) => product.category))].sort();
+const query = search.trim().toLowerCase();
+const visibleProducts = products.filter((product) =>
+  product.name.toLowerCase().includes(query) &&
+  (!category || product.category === category) &&
+  (!lowStockOnly || isLowStock(product))
+);
 
   return (
     <div>
@@ -138,14 +152,35 @@ const outOfStockItems = products.filter( (product) => product.quantity === 0).le
       <AddProductForm onProductAdded={fetchProducts} />
 
       <h2>Products</h2>
+      <fieldset>
+        <legend>Filter inventory</legend>
+        <label>
+          Search by product name{" "}
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>{" "}
+        <label>
+          Category{" "}
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>{" "}
+        <label>
+          <input type="checkbox" checked={lowStockOnly} onChange={(event) => setLowStockOnly(event.target.checked)} />
+          Low stock only
+        </label>
+      </fieldset>
 
       {products.length === 0 ? (
         <p>No products available.</p>
+      ) : visibleProducts.length === 0 ? (
+        <p>No products match your filters.</p>
       ) : (
         <ul>
-          {products.map((product) => (
+          {visibleProducts.map((product) => (
   <li key={product._id}>
     {product.name} — {product.quantity} in stock
+    {product.quantity === 0 ? " (Out of stock)" : isLowStock(product) ? " (Low stock)" : ""}
 
     <button
       onClick={() => handleDelete(product._id)}
