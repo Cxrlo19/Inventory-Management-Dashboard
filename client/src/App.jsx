@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AddProductForm from "./components/AddProductForm";
 import LoginForm from "./components/LoginForm";
-import RegisterForm from "./components/RegistrationForm";
+import RegisterForm from "./components/RegisterForm";
 
 // Determine whether a product is running low on stock
 function isLowStock(product) {
