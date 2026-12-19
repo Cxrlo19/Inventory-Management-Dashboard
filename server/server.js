@@ -3,6 +3,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import productRoutes from "./routes/productRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import { requireAuth } from "./middleware/authMiddleware.js";
 
 
 dotenv.config();
@@ -16,7 +18,8 @@ app.get("/", (req, res) => {
   res.json({ message: "Inventory API is running" });
 });
 
-app.use("/api/products", productRoutes);
+app.use("/api/products", requireAuth, productRoutes);
+app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 5000;
 

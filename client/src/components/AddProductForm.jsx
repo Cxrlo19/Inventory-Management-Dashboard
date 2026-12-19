@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function AddProductForm({ onProductAdded }) {
+function AddProductForm({ onProductAdded, token }) {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
@@ -16,6 +16,7 @@ function AddProductForm({ onProductAdded }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             name,
